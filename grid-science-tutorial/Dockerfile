@@ -113,15 +113,16 @@ COPY --from=ghcr.io/astral-sh/uv:0.14.0 /uv /usr/local/bin/
 
 WORKDIR /workspace
 
-# SuiteSparse and the GPL-free Julia runtime, built in the stages above.
-COPY --from=suitesparse-build /usr/local/lib/ /usr/local/lib/
-RUN ldconfig
-COPY --from=julia-build /opt/venv/julia-runtime /opt/venv/julia-runtime
-
 # 1. Python packages, exactly as locked in uv.lock (nvmath-python 0.9 and cuOpt 26.10 share cuDSS 0.7).
 COPY pyproject.toml uv.lock ./
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --frozen --no-install-project --python 3.13.18
+
+# SuiteSparse and the GPL-free Julia runtime, built in the stages above. This must follow uv sync,
+# which refuses to create the venv in a directory that already has other files.
+COPY --from=julia-build /opt/venv/julia-runtime /opt/venv/julia-runtime
+COPY --from=suitesparse-build /usr/local/lib/ /usr/local/lib/
+RUN ldconfig
 
 # 2. Julia packages, exactly as pinned in julia/Manifest.toml (ExaModels, MadNLP, CUDA.jl, CUDSS.jl 1.0.0).
 #    This also writes julia/LocalPreferences.toml, which the runtime stage copies.
