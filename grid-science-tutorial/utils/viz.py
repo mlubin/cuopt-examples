@@ -1356,8 +1356,8 @@ def kkt_pictures(aug, cond, names=("augmented (reduced) KKT matrix", "condensed 
 
 
 _AC_STYLE = {
-    "cpu_umfpack": (CPU, "//", "CPU: UMFPACK (LU, augmented KKT)"),
-    "cpu_cholmod": (CPU, "", "CPU: CHOLMOD (Cholesky, condensed)"),
+    "cpu_mumps": (CPU, "//", "CPU: MUMPS (LU, augmented KKT)"),
+    "cpu_ldl": (CPU, "", "CPU: LDL (LDLFactorizations, condensed)"),
     "gpu_ldl": (GPU, "", "GPU: cuDSS (LDLᵀ, condensed)"),
 }
 _AC_LABEL = {
@@ -1411,7 +1411,7 @@ def acopf_time_split(rows):
     """Where the time goes: linear solver, function evaluation, everything else."""
     from matplotlib.patches import Patch
 
-    picks = [("cpu_cholmod", "CPU\nCHOLMOD", CPU), ("gpu_ldl_sync", "GPU\ncuDSS", GPU)]
+    picks = [("cpu_ldl", "CPU\nLDL", CPU), ("gpu_ldl_sync", "GPU\ncuDSS", GPU)]
     phases = [
         ("", "linear solver (factorize + solve)"),
         ("//", "function evaluation (ExaModels)"),

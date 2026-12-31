@@ -6,20 +6,49 @@ This container image is built on the approved public NVIDIA CUDA base image
 (nvidia/cuda:13.4.2-base-ubuntu24.04) and includes third-party open-source
 software components added on top of that base image.
 
+Build variant (gplfree): Julia 1.11.9 is built from source with USE_GPL_LIBS=0, so
+SuiteSparse UMFPACK, CHOLMOD, SPQR, KLU, LDL and BTF are not built or loaded. Only the
+permissive SuiteSparse core (suitesparse_config, AMD, CAMD, COLAMD, CCOLAMD) is
+shipped. libgit2 (GPL-2.0-or-later WITH linking exception) and the GPL-3.0 iconv executable
+are removed. Julia packages are installed at build time, not at runtime.
+
 Full license texts for installed packages are also included in the image at:
   - Python packages: /opt/venv/lib/python3.13/site-packages/*.dist-info/
   - Julia runtime:   /opt/venv/julia-runtime/LICENSE.md
   - Julia artifacts: /opt/venv/julia-depot/artifacts/*/share/licenses/
+  - Julia packages:  /opt/venv/julia-depot/packages/*/*/LICENSE*
   - Apt packages:    /usr/share/doc/<package>/copyright
 
 Source code offer for copyleft-licensed components (LGPL/GPL/MPL/CeCILL-C):
   https://developer.download.nvidia.com/cuopt-oss/cuopt_related_oss_pacakges.zip
 
 ================================================================================
-1. THIRD-PARTY COMPONENT INVENTORY (378 components)
+
+1. THIRD-PARTY COMPONENT INVENTORY (389 components)
 ================================================================================
 
-- libgomp1 14.2.0-4ubuntu2~24.04.2 [apt] — GPL-3.0-or-later WITH GCC-exception-3.1 (https://packages.ubuntu.com/noble/libgomp1)
+1a. Julia runtime bundled libraries (lib/julia), copyleft and LGPL-relevant:
+- libgomp.so.1 [julia-runtime] — GPL-3.0-or-later WITH GCC-exception-3.1
+- libgfortran.so.5 [julia-runtime] — GPL-3.0-or-later WITH GCC-exception-3.1
+- libgcc_s.so.1 [julia-runtime] — GPL-3.0-or-later WITH GCC-exception-3.1
+- libatomic.so.1 [julia-runtime] — GPL-3.0-or-later WITH GCC-exception-3.1
+- libssp.so.0 [julia-runtime] — GPL-3.0-or-later WITH GCC-exception-3.1
+- libstdc++.so.6 [julia-runtime] — GPL-3.0-or-later WITH GCC-exception-3.1
+- libquadmath.so.0 [julia-runtime] — LGPL-2.1-or-later
+- libgmp.so.10 and libgmpxx.so.4 [julia-runtime] — LGPL-3.0-or-later OR GPL-2.0-or-later (dual; LGPL-3.0-or-later elected)
+- libmpfr.so.6 [julia-runtime] — LGPL-3.0-or-later
+- libopenblas64_.so [julia-runtime] — BSD-3-Clause
+- libLLVM.so [julia-runtime] — Apache-2.0 WITH LLVM-exception
+- libmbedtls.so, libmbedcrypto.so, libmbedx509.so [julia-runtime] — Apache-2.0
+- libcurl, libssh2, libnghttp2, libuv, libunwind, libz, libblastrampoline, libopenlibm, libpcre2-8, libdSFMT [julia-runtime] — see section 3 (Julia THIRDPARTY.md)
+- GMP_jll 6.3.0+0, MPFR_jll 4.2.1+0, PCRE2_jll 10.42.0+1, LibUV_jll 2.0.1+16, LibUnwind_jll 1.7.2+2, dSFMT_jll 2.2.5+0, LLVMLibUnwind_jll 12.0.1+0 [julia-runtime] — as listed in section 3 / the Julia runtime build
+
+1b. Shared libraries bundled inside Python wheels (copyleft-relevant):
+- libgomp-*.so.1 in libcuopt_*.libs, libraft_cu13.libs, pylibraft_cu13.libs [python-wheel] — GPL-3.0-or-later WITH GCC-exception-3.1
+- libgfortran-*.so.5 in numpy.libs, scipy.libs [python-wheel] — GPL-3.0-or-later WITH GCC-exception-3.1
+- libquadmath-*.so.0 in numpy.libs, scipy.libs [python-wheel] — LGPL-2.1-or-later
+
+1c. Julia packages (from julia/Manifest.toml, image gridscience:gplfree):
 - AbstractFFTs 1.5.0 [julia] — MIT (https://juliahub.com/ui/Packages/General/AbstractFFTs)
 - AcceleratedKernels 0.5.11 [julia] — MIT (https://juliahub.com/ui/Packages/General/AcceleratedKernels)
 - Adapt 4.8.0 [julia] — MIT (https://juliahub.com/ui/Packages/General/Adapt)
@@ -36,7 +65,7 @@ Source code offer for copyleft-licensed components (LGPL/GPL/MPL/CeCILL-C):
 - CodecZlib 0.7.9 [julia] — MIT (https://juliahub.com/ui/Packages/General/CodecZlib)
 - CommonSubexpressions 0.3.1 [julia] — MIT (https://juliahub.com/ui/Packages/General/CommonSubexpressions)
 - CompilerCaching 0.5.3 [julia] — MIT (https://juliahub.com/ui/Packages/General/CompilerCaching)
-- CompilerSupportLibraries_jll 1.1.1+0 [julia] — GPL-3.0-or-later WITH GCC-exception-3.1 AND LGPL-2.1-or-later (https://juliahub.com/ui/Packages/General/CompilerSupportLibraries_jll)
+- CompilerSupportLibraries_jll 1.1.1+0 [julia] — GPL-3.0-or-later WITH GCC-exception-3.1 AND LGPL-2.1-or-later — artifact not installed; GCC runtime provided by the Julia runtime (see section 1a) (https://juliahub.com/ui/Packages/General/CompilerSupportLibraries_jll)
 - Conda 1.10.4 [julia] — MIT (https://juliahub.com/ui/Packages/General/Conda)
 - CondaPkg 0.2.38 [julia] — MIT (https://juliahub.com/ui/Packages/General/CondaPkg)
 - Crayons 4.2.0 [julia] — MIT (https://juliahub.com/ui/Packages/General/Crayons)
@@ -63,14 +92,12 @@ Source code offer for copyleft-licensed components (LGPL/GPL/MPL/CeCILL-C):
 - DiffRules 1.18.1 [julia] — MIT (https://juliahub.com/ui/Packages/General/DiffRules)
 - DocStringExtensions 0.10.2 [julia] — MIT (https://juliahub.com/ui/Packages/General/DocStringExtensions)
 - Downloads 1.6.0 [julia] — MIT (https://juliahub.com/ui/Packages/General/Downloads)
-- dSFMT_jll 2.2.5+0 [julia] — BSD-3-Clause (https://github.com/JuliaBinaryWrappers/dSFMT_jll.jl)
 - ExaModels 0.14.2 [julia] — MIT (https://juliahub.com/ui/Packages/General/ExaModels)
 - ExprTools 0.1.11 [julia] — MIT (https://juliahub.com/ui/Packages/General/ExprTools)
 - FastClosures 0.3.2 [julia] — MIT (https://juliahub.com/ui/Packages/General/FastClosures)
 - FileWatching 1.11.0 [julia] — MIT (https://juliahub.com/ui/Packages/General/FileWatching)
 - ForwardDiff 1.5.1 [julia] — MIT (https://juliahub.com/ui/Packages/General/ForwardDiff)
 - GenOpt 0.3.0 [julia] — MIT (https://juliahub.com/ui/Packages/General/GenOpt)
-- GMP_jll 6.3.0+0 [julia] — LGPL-3.0-or-later OR GPL-2.0-or-later (https://github.com/JuliaBinaryWrappers/GMP_jll.jl)
 - GPUArrays 12.2.0 [julia] — MIT (https://juliahub.com/ui/Packages/General/GPUArrays)
 - GPUArraysCore 0.2.2 [julia] — MIT (https://juliahub.com/ui/Packages/General/GPUArraysCore)
 - GPUCompiler 2.21.0 [julia] — MIT (https://juliahub.com/ui/Packages/General/GPUCompiler)
@@ -90,24 +117,21 @@ Source code offer for copyleft-licensed components (LGPL/GPL/MPL/CeCILL-C):
 - LaTeXStrings 1.4.1 [julia] — MIT (https://juliahub.com/ui/Packages/General/LaTeXStrings)
 - LazyArtifacts 1.11.0 [julia] — MIT (https://juliahub.com/ui/Packages/General/LazyArtifacts)
 - LazyJLLWrappers 1.2.7 [julia] — MIT (https://juliahub.com/ui/Packages/General/LazyJLLWrappers)
-- LDLFactorizations 0.10.2 [julia] — LGPL (version not confirmed) (https://juliahub.com/ui/Packages/General/LDLFactorizations)
+- LDLFactorizations 0.10.2 [julia] — LGPL-3.0 (license text in depot: LICENSE.md) (https://juliahub.com/ui/Packages/General/LDLFactorizations)
 - libblastrampoline_jll 5.11.0+0 [julia] — MIT (https://juliahub.com/ui/Packages/General/libblastrampoline_jll)
 - LibCURL 0.6.4 [julia] — MIT (https://juliahub.com/ui/Packages/General/LibCURL)
 - LibCURL_jll 8.6.0+0 [julia] — curl (https://juliahub.com/ui/Packages/General/LibCURL_jll)
 - Libdl 1.11.0 [julia] — MIT (https://juliahub.com/ui/Packages/General/Libdl)
 - LibGit2 1.11.0 [julia] — MIT (https://juliahub.com/ui/Packages/General/LibGit2)
-- LibGit2_jll 1.7.2+0 [julia] — GPL-2.0-or-later WITH linking exception (https://juliahub.com/ui/Packages/General/LibGit2_jll)
+- LibGit2_jll 1.7.2+0 [julia] — GPL-2.0-or-later WITH linking exception — NOT SHIPPED: libgit2 is removed from the image and the stub is patched not to load it (see section 5) (https://juliahub.com/ui/Packages/General/LibGit2_jll)
 - Libiconv_jll 1.18.0+0 [julia] — MIT (https://juliahub.com/ui/Packages/General/Libiconv_jll)
 - libsodium_jll 1.0.21+0 [julia] — MIT (https://juliahub.com/ui/Packages/General/libsodium_jll)
 - LibSSH2_jll 1.11.0+1 [julia] — BSD-3-Clause (https://juliahub.com/ui/Packages/General/LibSSH2_jll)
 - LibTracyClient_jll 0.13.1+0 [julia] — MIT (https://juliahub.com/ui/Packages/General/LibTracyClient_jll)
-- LibUnwind_jll 1.7.2+2 [julia] — MIT (https://github.com/JuliaBinaryWrappers/LibUnwind_jll.jl)
-- LibUV_jll 2.0.1+16 [julia] — MIT (https://github.com/JuliaBinaryWrappers/LibUV_jll.jl)
 - LinearAlgebra 1.11.0 [julia] — MIT (https://juliahub.com/ui/Packages/General/LinearAlgebra)
 - LinearOperators 2.14.3 [julia] — MPL-2.0 (https://juliahub.com/ui/Packages/General/LinearOperators)
 - LLVM 10.4.3 [julia] — MIT (https://juliahub.com/ui/Packages/General/LLVM)
 - LLVMExtra_jll 0.0.56+0 [julia] — MIT (https://juliahub.com/ui/Packages/General/LLVMExtra_jll)
-- LLVMLibUnwind_jll 12.0.1+0 [julia] — Apache-2.0 WITH LLVM-exception (https://github.com/JuliaBinaryWrappers/LLVMLibUnwind_jll.jl)
 - LLVMLoopInfo 1.0.0 [julia] — MIT (https://juliahub.com/ui/Packages/General/LLVMLoopInfo)
 - LLVMOpenMP_jll 23.1.1+0 [julia] — MIT (https://juliahub.com/ui/Packages/General/LLVMOpenMP_jll)
 - LMDB 3.0.1 [julia] — MIT (https://juliahub.com/ui/Packages/General/LMDB)
@@ -125,7 +149,6 @@ Source code offer for copyleft-licensed components (LGPL/GPL/MPL/CeCILL-C):
 - MicroMamba 0.1.15 [julia] — MIT (https://juliahub.com/ui/Packages/General/MicroMamba)
 - micromamba_jll 2.3.1+0 [julia] — MIT (https://juliahub.com/ui/Packages/General/micromamba_jll)
 - MozillaCACerts_jll 2023.12.12 [julia] — MPL-2.0 (https://juliahub.com/ui/Packages/General/MozillaCACerts_jll)
-- MPFR_jll 4.2.1+0 [julia] — LGPL-3.0-or-later (https://github.com/JuliaBinaryWrappers/MPFR_jll.jl)
 - MSVCRuntime_jll 14.51.36247+0 [julia] — MIT (https://juliahub.com/ui/Packages/General/MSVCRuntime_jll)
 - MUMPS_seq_jll 500.900.100+0 [julia] — MIT (https://juliahub.com/ui/Packages/General/MUMPS_seq_jll)
 - MutableArithmetics 1.9.5 [julia] — MPL-2.0 (https://juliahub.com/ui/Packages/General/MutableArithmetics)
@@ -144,7 +167,6 @@ Source code offer for copyleft-licensed components (LGPL/GPL/MPL/CeCILL-C):
 - OrderedCollections 2.0.3 [julia] — MIT (https://juliahub.com/ui/Packages/General/OrderedCollections)
 - p7zip_jll 17.4.0+2 [julia] — LGPL-2.1-or-later AND BSD-3-Clause AND LicenseRef-unRAR-restriction (https://juliahub.com/ui/Packages/General/p7zip_jll)
 - Parsers 3.0.6 [julia] — MIT (https://juliahub.com/ui/Packages/General/Parsers)
-- PCRE2_jll 10.42.0+1 [julia] — BSD-3-Clause (https://github.com/JuliaBinaryWrappers/PCRE2_jll.jl)
 - pixi_jll 0.76.2+0 [julia] — MIT (https://juliahub.com/ui/Packages/General/pixi_jll)
 - Pkg 1.11.0 [julia] — MIT (https://juliahub.com/ui/Packages/General/Pkg)
 - pocl_standalone_jll 7.2.3+7 [julia] — MIT (https://juliahub.com/ui/Packages/General/pocl_standalone_jll)
@@ -176,7 +198,7 @@ Source code offer for copyleft-licensed components (LGPL/GPL/MPL/CeCILL-C):
 - StructUtils 2.12.0 [julia] — MIT (https://juliahub.com/ui/Packages/General/StructUtils)
 - StyledStrings 1.11.0 [julia] — MIT (https://juliahub.com/ui/Packages/General/StyledStrings)
 - SuiteSparse stdlib [julia] — Julia stdlib (MIT) (https://juliahub.com/ui/Packages/General/SuiteSparse)
-- SuiteSparse_jll 7.7.0+0 [julia] — LGPL-2.1-or-later AND GPL-2.0-or-later AND BSD-3-Clause (https://juliahub.com/ui/Packages/General/SuiteSparse_jll)
+- SuiteSparse_jll 7.7.0+0 [julia] — LGPL-2.1-or-later AND GPL-2.0-or-later AND BSD-3-Clause — NOT SHIPPED in this image: listed in Manifest.toml, artifact not installed, Base.USE_GPL_LIBS=false (see section 5) (https://juliahub.com/ui/Packages/General/SuiteSparse_jll)
 - Tables 1.14.0 [julia] — MIT (https://juliahub.com/ui/Packages/General/Tables)
 - TableTraits 1.0.1 [julia] — MIT (https://juliahub.com/ui/Packages/General/TableTraits)
 - Tar 1.10.0 [julia] — MIT (https://juliahub.com/ui/Packages/General/Tar)
@@ -230,6 +252,8 @@ Source code offer for copyleft-licensed components (LGPL/GPL/MPL/CeCILL-C):
 - Xorg_libpciaccess_jll 0.19.0+0 [julia-artifact] — MIT (https://juliahub.com/ui/Packages/General/Xorg_libpciaccess_jll)
 - ZeroMQ_jll 4.3.6+0 [julia-artifact] — MPL-2.0 (https://juliahub.com/ui/Packages/General/ZeroMQ_jll)
 - Zstd_jll 1.5.7+1 [julia-artifact] — BSD-3-Clause (https://juliahub.com/ui/Packages/General/Zstd_jll)
+
+1d. Python packages (NVIDIA-owned distributions excluded, as before):
 - annotated-types 0.8.0 [python] — MIT (https://pypi.org/project/annotated-types/0.8.0/)
 - anyio 4.16.0 [python] — MIT (https://pypi.org/project/anyio/4.16.0/)
 - argon2-cffi 25.1.0 [python] — MIT (https://pypi.org/project/argon2-cffi/25.1.0/)
@@ -396,6 +420,10 @@ Source code offer for copyleft-licensed components (LGPL/GPL/MPL/CeCILL-C):
 - webencodings 0.6.1 [python] — BSD (package classifier; exact variant unconfirmed) (https://pypi.org/project/webencodings/0.6.1/)
 - websocket-client 1.9.2 [python] — Apache-2.0 (https://pypi.org/project/websocket-client/1.9.2/)
 - xarray 2026.9.0 [python] — Apache-2.0 (https://pypi.org/project/xarray/2026.9.0/)
+
+1e. apt packages in the runtime image:
+- libgomp1 14.2.0-4ubuntu2~24.04.2 [apt] — GPL-3.0-or-later WITH GCC-exception-3.1 (https://packages.ubuntu.com/noble/libgomp1)
+- libgmp10 2:6.3.0+dfsg-2ubuntu6.1 [apt] — LGPL-3.0-or-later OR GPL-2.0-or-later (dual; LGPL-3.0-or-later elected, see section 2) (https://packages.ubuntu.com/noble/libgmp10)
 - Julia 1.11.9 [runtime] — MIT (https://julialang.org/)
 
 ================================================================================
@@ -403,27 +431,189 @@ Source code offer for copyleft-licensed components (LGPL/GPL/MPL/CeCILL-C):
 ================================================================================
 
 METIS_jll 5.1.4+0 (METIS 5.1)
-  License: Apache-2.0
+  License: Apache-2.0 (the METIS_jll and Metis.jl wrapper packages are MIT; the bundled METIS binary is Apache-2.0)
   Copyright (c) 1995-2013, Regents of the University of Minnesota
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at http://www.apache.org/licenses/LICENSE-2.0
 
+MUMPS_seq_jll 500.900.100+0 (MUMPS sequential build)
+  License: CeCILL-C (the wrapper package is MIT)
+  License text in image: /opt/venv/julia-depot/artifacts/331ba70ca461bf192eacce30151c065ac5fd95cd/share/licenses/MUMPS_seq/LICENSE
+  Copyright 1991-2026 CERFACS, CNRS, ENS Lyon, INP Toulouse, Inria, Mumps Technologies, University of Bordeaux.
+
+LDLFactorizations 0.10.2 (Julia package, pure Julia)
+  License: LGPL-3.0 (GNU Lesser General Public License v3.0)
+  License text in image: /opt/venv/julia-depot/packages/LDLFactorizations/lZtUN/LICENSE.md
+
+GMP / libgmp (Julia runtime and apt libgmp10)
+  Dual-licensed: LGPL-3.0-or-later OR GPL-2.0-or-later. The LGPL-3.0-or-later option is elected.
+  License: https://www.gnu.org/licenses/lgpl-3.0.html
+
+MPFR (libmpfr in the Julia runtime): LGPL-3.0-or-later.
+
 Libiconv_jll 1.18.0+0 (GNU libiconv)
   Library (libiconv.so, libcharset.so): LGPL-2.1-or-later
-  Executable (bin/iconv): GPL-3.0-or-later
+  Executable (bin/iconv): GPL-3.0-or-later. Removed from the image; only the LGPL library is shipped.
   Copyright (C) 1999-2024 Free Software Foundation, Inc.
   GNU Lesser General Public License v2.1: https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html
-  GNU General Public License v3.0:        https://www.gnu.org/licenses/gpl-3.0.html
 
 p7zip_jll 17.4.0+2 (7-Zip / p7zip)
   License: LGPL-2.1-or-later AND BSD-3-Clause AND LicenseRef-unRAR-restriction
   See: https://www.7-zip.org/license.txt
 
-CompilerSupportLibraries_jll 1.1.1+0 (GCC Runtime Libraries)
-  libgcc_s, libgfortran, libstdc++, libgomp, libatomic, libssp: GPL-3.0-or-later WITH GCC-exception-3.1
-  libquadmath: LGPL-2.1-or-later
+GCC runtime libraries (libgcc_s, libgfortran, libstdc++, libgomp, libatomic, libssp; libquadmath LGPL-2.1-or-later)
+  License: GPL-3.0-or-later WITH GCC-exception-3.1; libquadmath: LGPL-2.1-or-later
   See: https://www.gnu.org/licenses/gcc-exception-3.1.html
+
+SUITESPARSE PERMISSIVE CORE (built from source in the image; SuiteSparse 7.7.0, SHA-512 verified)
+  Shipped in the image under /usr/local/lib: libsuitesparseconfig, libamd, libcamd, libcolamd, libccolamd.
+  No other SuiteSparse module (UMFPACK, CHOLMOD, SPQR, KLU, LDL, BTF, RBio) is built or shipped.
+  Licensed under BSD-3-Clause. Copyright notices and license text follow.
+
+--- AMD 3.3.2 (AMD/Doc/License.txt in SuiteSparse 7.7.0) ---
+AMD, Copyright (c), 1996-2022, Timothy A. Davis,
+Patrick R. Amestoy, and Iain S. Duff.  All Rights Reserved.
+
+Availability:
+
+    http://www.suitesparse.com
+
+-------------------------------------------------------------------------------
+AMD License: BSD 3-clause:
+-------------------------------------------------------------------------------
+
+    Redistribution and use in source and binary forms, with or without
+    modification, are permitted provided that the following conditions are met:
+        * Redistributions of source code must retain the above copyright
+          notice, this list of conditions and the following disclaimer.
+        * Redistributions in binary form must reproduce the above copyright
+          notice, this list of conditions and the following disclaimer in the
+          documentation and/or other materials provided with the distribution.
+        * Neither the name of the organizations to which the authors are
+          affiliated, nor the names of its contributors may be used to endorse
+          or promote products derived from this software without specific prior
+          written permission.
+
+    THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+    AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+    IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+    ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDERS BE LIABLE FOR ANY
+    DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+    (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+    SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+    CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
+    LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY
+    OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH
+    DAMAGE.
+
+--- CAMD 3.3.2 (CAMD/Doc/License.txt in SuiteSparse 7.7.0) ---
+CAMD, Copyright (c) by Timothy A. Davis,
+Yanqing Chen,
+Patrick R. Amestoy, and Iain S. Duff.  All Rights Reserved.
+CAMD is available under alternate licenses, contact T. Davis for details.
+
+Availability:
+
+    http://www.suitesparse.com
+
+-------------------------------------------------------------------------------
+CAMD License: BSD 3-clause:
+-------------------------------------------------------------------------------
+
+    Redistribution and use in source and binary forms, with or without
+    modification, are permitted provided that the following conditions are met:
+        * Redistributions of source code must retain the above copyright
+          notice, this list of conditions and the following disclaimer.
+        * Redistributions in binary form must reproduce the above copyright
+          notice, this list of conditions and the following disclaimer in the
+          documentation and/or other materials provided with the distribution.
+        * Neither the name of the organizations to which the authors are
+          affiliated, nor the names of its contributors may be used to endorse
+          or promote products derived from this software without specific prior
+          written permission.
+
+    THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+    AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+    IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+    ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDERS BE LIABLE FOR ANY
+    DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+    (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+    SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+    CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
+    LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY
+    OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH
+    DAMAGE.
+
+--- COLAMD 3.3.3 (COLAMD/Doc/License.txt in SuiteSparse 7.7.0) ---
+COLAMD, Copyright 1998-2022, Timothy A. Davis.  http://www.suitesparse.com
+http://www.suitesparse.com
+
+--------------------------------------------------------------------------------
+
+COLAMD License: BSD 3-clause
+
+    Redistribution and use in source and binary forms, with or without
+    modification, are permitted provided that the following conditions are met:
+        * Redistributions of source code must retain the above copyright
+          notice, this list of conditions and the following disclaimer.
+        * Redistributions in binary form must reproduce the above copyright
+          notice, this list of conditions and the following disclaimer in the
+          documentation and/or other materials provided with the distribution.
+        * Neither the name of the organizations to which the authors are
+          affiliated, nor the names of its contributors may be used to endorse
+          or promote products derived from this software without specific prior
+          written permission.
+
+    THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+    AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+    IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+    ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDERS BE LIABLE FOR ANY
+    DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+    (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+    SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+    CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
+    LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY
+    OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH
+    DAMAGE.
+
+--- CCOLAMD 3.3.3 (CCOLAMD/Doc/License.txt in SuiteSparse 7.7.0) ---
+CCOLAMD: constrained column approximate minimum degree ordering
+Copyright (C) 2005-2016, Univ. of Florida.  Authors: Timothy A. Davis,
+Sivasankaran Rajamanickam, and Stefan Larimore.  Closely based on COLAMD by
+Davis, Stefan Larimore, in collaboration with Esmond Ng, and John Gilbert.
+http://www.suitesparse.com
+
+--------------------------------------------------------------------------------
+
+CCOLAMD license: BSD 3-clause:
+
+    Redistribution and use in source and binary forms, with or without
+    modification, are permitted provided that the following conditions are met:
+        * Redistributions of source code must retain the above copyright
+          notice, this list of conditions and the following disclaimer.
+        * Redistributions in binary form must reproduce the above copyright
+          notice, this list of conditions and the following disclaimer in the
+          documentation and/or other materials provided with the distribution.
+        * Neither the name of the organizations to which the authors are
+          affiliated, nor the names of its contributors may be used to endorse
+          or promote products derived from this software without specific prior
+          written permission.
+
+    THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+    AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+    IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+    ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDERS BE LIABLE FOR ANY
+    DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+    (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+    SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+    CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
+    LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY
+    OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH
+    DAMAGE.
+
+--- suitesparse_config (SuiteSparse_config/SuiteSparse_config.h) ---
+SPDX-License-Identifier: BSD-3-Clause (per the file header in SuiteSparse 7.7.0)
 
 ================================================================================
 3. JULIA v1.11.9 THIRDPARTY.md
@@ -490,3 +680,31 @@ Julia bundles the following external programs and libraries:
 
 On some platforms, distributions of Julia contain SSL certificate authority certificates,
 released under the [Mozilla Public License](https://en.wikipedia.org/wiki/Mozilla_Public_License).
+
+================================================================================
+4. COPYLEFT COMPONENTS LOADED IN PROCESS (OSRB REVIEW)
+================================================================================
+No strong-copyleft (GPL or AGPL without a linking or runtime exception) library is mapped into the process.
+The following weak-copyleft and GCC runtime-exception components are mapped into the same process as the NVIDIA libraries
+(cuDSS/CUDA) when MadNLP, MadNLPGPU, CUDSS, ExaModels and JuMP are loaded (checked by reading
+/proc/self/maps in the image; Base.USE_GPL_LIBS=false). They need OSRB review:
+  - p7zip_jll wrapper module (Julia code) is loaded through Pkg; the 7-Zip executable (LGPL-2.1-or-later AND BSD-3-Clause AND LicenseRef-unRAR-restriction) only ever runs as a separate process.
+  - libiconv.so.2.7.0 and libcharset (Libiconv_jll artifact, LGPL-2.1-or-later).
+  - libgomp.so.1.0.0 (Julia runtime, GPL-3.0-or-later WITH GCC-exception-3.1).
+  - libgfortran.so.5.0.0, libquadmath.so.0.0.0, libgcc_s.so.1, libatomic.so.1.2.0, libssp.so.0.0.0,
+    libstdc++.so.6 (GCC runtime, GPL-3.0-or-later WITH GCC-exception-3.1; libquadmath LGPL-2.1-or-later).
+  - libgmp.so.10.5.0 (LGPL-3.0-or-later OR GPL-2.0-or-later) and libmpfr.so.6.2.1 (LGPL-3.0-or-later).
+  - libmetis.so and METIS artifact libraries (Apache-2.0); libcmumps, libdmumps, libsmumps, libzmumps,
+    libmumps_common (CeCILL-C).
+Not loaded in this configuration: no UMFPACK, CHOLMOD, SPQR, KLU or LDL shared object is present in the image,
+and the permissive SuiteSparse core libraries (BSD-3-Clause) are not mapped by the solver stack.
+
+================================================================================
+5. DECLARED IN MANIFEST BUT NOT SHIPPED
+================================================================================
+Declared in julia/Manifest.toml but not shipped in this image:
+  - SuiteSparse_jll 7.7.0+0 (GPL). The artifact is not installed. A precompile cache exists under
+    compiled/v1.11/SuiteSparse_jll but cannot load a library, because USE_GPL_LIBS=false.
+  - LibGit2_jll 1.7.2+0 (GPL-2.0-or-later WITH linking exception). libgit2 is deleted from the Julia runtime, and the stdlib
+    stub is patched so loading Pkg no longer opens it. Git operations through Pkg are unavailable in this image.
+  - CompilerSupportLibraries_jll 1.1.1+0. Its GCC runtime libraries come from the Julia runtime (section 1a).
