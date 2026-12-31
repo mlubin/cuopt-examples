@@ -9,8 +9,8 @@ if abspath(PROGRAM_FILE) == @__FILE__
 end
 
 const configs = (
-    cpu_umfpack = (kkt_system=MadNLP.SparseKKTSystem, linear_solver=MadNLP.UmfpackSolver),
-    cpu_cholmod = (kkt_system=MadNLP.SparseCondensedKKTSystem, linear_solver=MadNLP.CHOLMODSolver),
+    cpu_mumps = (kkt_system=MadNLP.SparseKKTSystem, linear_solver=MadNLP.MumpsSolver),
+    cpu_ldl = (kkt_system=MadNLP.SparseCondensedKKTSystem, linear_solver=MadNLP.LDLSolver),
     gpu_ldl = (kkt_system=MadNLP.SparseCondensedKKTSystem, linear_solver=MadNLPGPU.CUDSSSolver),
 )
 
@@ -48,7 +48,7 @@ function run_config(case, key; models=Dict(), trials=1)
     meta = model.meta
     row = Dict{String,Any}(
         "case"=>case.name, "config"=>string(key), "backend"=>gpu ? "gpu" : "cpu",
-        "kkt"=>key == :cpu_umfpack ? "reduced" : "condensed",
+        "kkt"=>key == :cpu_mumps ? "reduced" : "condensed",
         "linear_solver"=>gpu ? "cudss" : last(split(string(key), "_")),
         "build_s"=>build_s, "status"=>string(result.status), "ok"=>result.status == MadNLP.SOLVE_SUCCEEDED,
         "iterations"=>result.iter, "objective"=>result.objective,
@@ -85,7 +85,7 @@ function run_examples(names=grids; path=benchmark_path)
     for name in names
         case = load_ac_case(name; costs=name == "case118" ? "original" : "synthetic")
         models = Dict()
-        for key in (:gpu_ldl, :gpu_cholesky, :gpu_ldl_sync, :cpu_umfpack, :cpu_cholmod)
+        for key in (:gpu_ldl, :gpu_cholesky, :gpu_ldl_sync, :cpu_mumps, :cpu_ldl)
             row = run_config(case, key; models, trials=3)
             filter!(r -> !(r["case"] == name && r["config"] == string(key)), rows)
             push!(rows, row)
